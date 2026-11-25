@@ -1,4 +1,4 @@
-// server/tests/regresion-sec15-paso2.test.js · Pruebas del Paso 2 para SEC-15 (Logging)
+// server/tests/regresion-sec15-paso2.test.js · Pruebas del Paso 2 de SEC-15 (registro del login) · autor: Esteban Priego
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -29,7 +29,7 @@ describe('SEC-15 · Paso 2 · el login', () => {
     await request(createApp()).post('/api/auth/login').send({ username: falso, password: 'x' });
 
     const eventos = lineas().map((l) => JSON.parse(l));
-    expect(eventos.filter((e) => e.evento === 'login')).toHaveLength(0); // ¿cuántos «login correcto» debe haber? 0
+    expect(eventos.filter((e) => e.evento === 'login')).toHaveLength(0); // ninguno: el salto de línea no fabrica un login correcto
     expect(eventos.find((e) => e.evento === 'login_fallido').usuario).toBe(falso); // el salto quedó DENTRO del texto
   });
 });
