@@ -10,13 +10,16 @@ Todos cuentan con pruebas automatizadas en `server/tests/` que pasan en verde en
 
 | ID | Vulnerabilidad / Debilidad | Estado | Comportamiento en v0 (Antes) | Comportamiento Protegido (Después) | Prueba de Regresión |
 | :--- | :--- | :---: | :--- | :--- | :--- |
-| **SEC-01** | Contraseñas almacenadas en texto plano *(CWE-256)* | **Cerrado** | Contraseñas legibles en base de datos (`Admin123`) y en respuestas de la API | Hasheadas con Argon2id con salt único (19 MiB RAM, 2 pasadas) y eliminadas del JSON | [`regresion-sec01.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/regresion-sec01.test.js) |
-| **SEC-12** | Manejo de errores y fuga de información *(CWE-209)* | **Cerrado** | HTTP 500 exponiendo `err.stack`, rutas de disco y consulta SQL interna | HTTP 500 respondiendo únicamente `{"error": "Error interno"}` sin stack | [`regresion-sec12.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/regresion-sec12.test.js) |
-| **SEC-06** | Modificación/borrado de recursos ajenos (IDOR) *(CWE-639)* | **Cerrado** | Un alumno borraba tareas ajenas con `DELETE /api/tasks/:id` (`204 No Content`) | Middleware `requireOwnership` valida autoría y responde `403 No autorizado` | [`sec06.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/sec06.test.js) |
-| **SEC-04** | Alumno administrando usuarios (RBAC) *(CWE-285)* | **Cerrado** | Un alumno común listaba o creaba usuarios con `GET /api/users` (`200 OK`) | Middleware `requireRole('ADMIN')` restringe el router y responde `403 No autorizado` | [`sec04.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/sec04.test.js) |
-| **SEC-07** | Inyección SQL en búsqueda de tareas *(CWE-89)* | **Cerrado** | Inyección con `q=' OR '1'='1` devolvía todas las tareas confidenciales | Consulta parametrizada con marcadores `?`, buscando texto literal (0 filas) | [`sec07.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/sec07.test.js) |
-| **SEC-11** | Path Traversal en descarga de archivos *(CWE-22)* | **Cerrado** | Petición `GET /api/files/raw?name=../src/config.js` devolvía código fuente (`200 OK`) | Normalización con `path.resolve` y verificación `startsWith`; responde `404 Not Found` | [`regresion-sec11.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/regresion-sec11.test.js) |
-| **SEC-14** | Secretos escritos en el código *(CWE-798)* | **Cerrado** | Contraseñas escritas en `config.js` y `.env` commiteado al repositorio | Secretos desacoplados a `process.env`, `.env` excluido y plantilla `.env.example` | [`regresion-sec14.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/regresion-sec14.test.js) |
+| **SEC-01** | Contraseñas almacenadas en texto plano *(CWE-256)* | **Cerrado** (`00121ae`) | Contraseñas legibles en base de datos (`Admin123`) y en respuestas de la API | Hasheadas con Argon2id con salt único (19 MiB RAM, 2 pasadas) y eliminadas del JSON | [`regresion-sec01.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/regresion-sec01.test.js) |
+| **SEC-02** | Token de sesión falsificable en Base64 *(CWE-565 / CWE-613)* | **Cerrado** (`04b2d3d`) | Token `1:admin` en Base64 aceptado sin verificación y sin caducidad en logout | Token firmado con HMAC-SHA256 (`timingSafeEqual`) e invalidado en servidor con `token_version` | [`sec02.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/sec02.test.js), [`regresion-sec02.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/regresion-sec02.test.js) |
+| **SEC-12** | Manejo de errores y fuga de información *(CWE-209)* | **Cerrado** (`1aac7e6`) | HTTP 500 exponiendo `err.stack`, rutas de disco y consulta SQL interna | HTTP 500 respondiendo únicamente `{"error": "Error interno"}` sin stack | [`regresion-sec12.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/regresion-sec12.test.js) |
+| **SEC-06** | Control de pertenencia en tareas (IDOR) *(CWE-639)* | **Parcial** (`1aac7e6`) | Un alumno borraba, editaba o leía tareas ajenas (`200` / `204`) | `PATCH` y `DELETE` validan autoría (`403`), pero **falta proteger `GET /api/tasks/:id`** | [`sec06.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/sec06.test.js) |
+| **SEC-04** | Alumno administrando usuarios (RBAC) *(CWE-285)* | **Cerrado** (`367bab3`) | Un alumno común listaba o creaba usuarios con `GET /api/users` (`200 OK`) | Middleware `requireRole('ADMIN')` restringe el router y responde `403 No autorizado` | [`sec04.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/sec04.test.js) |
+| **SEC-07** | Inyección SQL en búsqueda de tareas *(CWE-89)* | **Cerrado** (`c5b4d85`) | Inyección con `q=' OR '1'='1` devolvía todas las tareas confidenciales | Consulta parametrizada con marcadores `?`, buscando texto literal (0 filas) | [`sec07.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/sec07.test.js) |
+| **SEC-11** | Path Traversal en descarga de archivos *(CWE-22)* | **Cerrado** (`50e1846`) | Petición `GET /api/files/raw?name=../src/config.js` devolvía código fuente (`200 OK`) | Normalización con `path.resolve` y verificación `startsWith`; responde `404 Not Found` | [`regresion-sec11.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/regresion-sec11.test.js) |
+| **SEC-14** | Secretos escritos en el código *(CWE-798)* | **Cerrado** (`814596b`) | Contraseñas escritas en `config.js` y `.env` commiteado al repositorio | Secretos desacoplados a `process.env`, `.env` excluido y plantilla `.env.example` | [`regresion-sec14.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/regresion-sec14.test.js) |
+| **SEC-15** | Ausencia de registros y auditoría *(CWE-778)* | **Cerrado** (`0adfecc`) | Sin bitácora de eventos de seguridad ni redacción de secretos | Logger `pino` con `redact` (`[Redacted]`) y middleware `auditoria` hacia `logs/auditoria.log` | [`regresion-sec15-paso1.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/regresion-sec15-paso1.test.js), [`regresion-sec15-paso2.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/regresion-sec15-paso2.test.js), [`regresion-sec15-paso3.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/regresion-sec15-paso3.test.js) |
+| **SEC-17** | Transporte y almacenamiento de sesión *(CWE-319 / CWE-1004)* | **Parcial** (`04b2d3d`) | Token almacenado en `localStorage` legible por scripts sobre HTTP | Cookie `HttpOnly; Secure; SameSite=Strict` sin `localStorage`; **falta HTTPS real en producción** | [`regresion-sec02.test.js`](file:///c:/Users/joeld/Downloads/CodigoSeguro/dss-proyecto-base/server/tests/regresion-sec02.test.js) |
 
 ---
 
@@ -46,15 +49,14 @@ Siguiendo el principio de **honestidad técnica y transparencia**, los siguiente
   1. No se recomienda reescribir la historia de Git en repositorios colaborativos.
   2. En entornos reales de producción, la mitigación obligatoria es **rotar los secretos comprometidos** (invalidar la contraseña de correo en el servidor SMTP y generar una nueva clave criptográfica para `APP_SECRET`).
 
-### Hallazgos pendientes para la Unidad III:
+### Hallazgos pendientes / parciales:
+* **SEC-06 (Parcial):** `PATCH` y `DELETE` en `/api/tasks/:id` ya validan propiedad, pero **falta** aplicar `requireOwnership(cargarTarea)` en `GET /api/tasks/:id` para evitar la lectura de tareas ajenas.
 * **SEC-05:** Elevación vertical de privilegios (asignación masiva de rol en perfil).
-* **SEC-02:** Token forjado en Base64 plano (migración a JWT firmado o cookies HttpOnly).
 * **SEC-03:** Rate limiting contra ataques de fuerza bruta en login.
 * **SEC-08:** Validación y sanitización estricta de esquemas de entrada (Zod / Joi).
 * **SEC-13:** Configuración estricta de política de orígenes cruzados (CORS).
-* **SEC-15:** Logging centralizado y auditoría de eventos de seguridad.
 * **SEC-16:** Actualización de dependencias desactualizadas reportadas por `npm audit`.
-* **SEC-17:** Forzar HTTPS y atributos de cookies seguras (`Secure`, `SameSite`).
+* **SEC-17 (Parcial):** La sesión ya viaja en cookie `HttpOnly; Secure; SameSite=Strict` fuera de `localStorage`; **falta** habilitar HTTPS real en producción (certificado CA y HSTS).
 
 ---
 
@@ -67,7 +69,7 @@ Siguiendo el principio de **honestidad técnica y transparencia**, los siguiente
 3. **Complejidad y longitud de contraseñas (*NIST SP 800-63B*):**  
    El sistema aún no valida una longitud mínima ni rechaza contraseñas débiles o comúnmente filtradas en diccionarios públicos.
 4. **Seguridad del transporte y sesión (*SEC-02 y SEC-17 / LFD121*):**  
-   El token continúa emitiéndose en Base64 plano, viaja sobre HTTP sin cifrar y se guarda en `localStorage` (programado para la Sesión 9 con HTTPS y cookies HttpOnly).
+   En la Sesión 8 el token viajaba en Base64 plano sobre HTTP y en `localStorage`. *(Actualización Sesión 9: **SEC-02 cerrado** con HMAC-SHA256 + `token_version`, y **SEC-17 en Parcial** con cookie `HttpOnly; Secure; SameSite=Strict`; solo resta habilitar HTTPS real en producción).*
 
 ---
 
